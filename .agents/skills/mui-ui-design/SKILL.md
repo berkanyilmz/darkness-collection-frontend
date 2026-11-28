@@ -43,7 +43,12 @@ Yeni bir UI parçası yazmadan önce projenin mevcut altyapısını kontrol et v
 - **MUI v9 `Stack` prop'ları:** `alignItems` ve `justifyContent` doğrudan `<Stack>` prop'u olarak kullanılmaz (TS hatası verir). Her zaman `sx={{ alignItems: "...", justifyContent: "..." }}` içinde ver.
 - **Global `MuiGrid` uyarısı:** `src/utils/theme/Components.tsx` içinde `MuiGrid` için global `paddingTop/paddingLeft: 30px` tanımlıdır. Kenarsız/özel çok kolonlu yerleşimlerde `Box` üzerinde `sx={{ display: "grid", gridTemplateColumns: ... }}` kullan.
 - **SSR Hidrasyon:** `src/app/theme/ThemeRegistery.tsx` içinde `NextAppDirEmotionCacheProvider` (`src/utils/theme/EmotionCache.tsx`) yapısını bozma; aksi halde `<CssBaseline />` kaynaklı SSR/client hidrasyon hatası oluşur.
-- **Görsel bağlantıları:** Stitch tasarım dosyalarındaki görsellerde yalnızca herkese açık (`aida-public`) veya proje içi yerel görselleri kullan; yüklenmeme ihtimaline karşı `onError` ile güvenli yedek yüzey sağla.
+- **Görsel bağlantıları ve geçici (mock) veriler:**
+  - Geçici metinler, ürün/kategori listeleri ve görsel URL'leri asla UI bileşenlerinin (`components/*.tsx`) içine hardcode edilmez; ilgili özelliğin `src/features/<feature>/data/` klasöründe (ör. `homeMockData.ts`) ve `src/features/<feature>/types/` altındaki TypeScript tipleriyle birlikte tutulur.
+  - Bileşenler veriyi prop üzerinden alır (`data?: ...`, varsayılanı mock data olacak şekilde) ki ileride RTK Query / backend yanıtına geçiş sorunsuz olsun.
+  - Proje içi yerel görseller `public/images/` altına konur, `data/` içinde yalnızca yolları (`"/images/..."`) tutulur.
+  - Stitch tasarım dosyalarındaki dış görsellerde yalnızca herkese açık (`aida-public`) bağlantıları kullan; yüklenmeme ihtimaline karşı `onError` ile güvenli yedek yüzey sağla.
+- **İstenmeyen tasarım ibareleri:** Stitch tasarım çıktılarındaki `256-Bit SSL` gibi güvenlik rozeti/ibarelerini kullanıcı özellikle istemedikçe yeni bileşenlere ekleme.
 
 ## 4. Doğrulama Adımları
 

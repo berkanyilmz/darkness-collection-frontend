@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Box from "@mui/material/Box";
+import HomeView from "@/features/home/components/HomeView";
 
 export const metadata: Metadata = {
   title: "DARKNESS COLLECTION — Haute Leather Atelier",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <Box sx={{ minHeight: "calc(100vh - 112px)" }} />;
+  return <HomeView />;
 }
