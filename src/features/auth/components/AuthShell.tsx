@@ -7,11 +7,9 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import MuiLink from "@mui/material/Link";
-import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import { bodoni } from "@/utils/theme/Typography";
-
-export const AUTH_EDITORIAL_IMAGE =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuBj48w1EKhIqCFPzVK_xtjsgdfxJBe7KzGEIJs1YW-WfBT57Aa1Y6SeSil2IQUufyjRQml_rE0gb3RPNxsPktl1RRh1oZ28MofRxIy9fV-GIKdRbSA0b98I3rn7T1Sw5JdPHHYxMvATH78x96U4iszIzNq9b34Eqon55K48ee8tJWEvMBqDgzm3aEgzEO0UzRpzWe49-NAM0x9abvagGWJLCicdtczzl5ASavt05aFHzZiwx1tAGDW37A";
+import { AUTH_EDITORIAL_MOCK_DATA } from "../data/authMockData";
+import type { AuthEditorialVisualData } from "../types/authTypes";
 
 export interface AuthShellProps {
   mode: "login" | "register";
@@ -22,14 +20,9 @@ export interface AuthShellProps {
   editorialQuote: string;
   editorialCaptionLeft: string;
   editorialCaptionRight: string;
+  editorialVisual?: AuthEditorialVisualData;
   children: React.ReactNode;
 }
-
-const PILLARS = [
-  { title: "MİMARİ FORM", subtitle: "Heykelsi Silüet" },
-  { title: "PREMİUM DERİ", subtitle: "İtalyan Nappa" },
-  { title: "KAPSÜL SERİ", subtitle: "Numaralı Arşiv" },
-];
 
 const AuthShell = ({
   mode,
@@ -40,6 +33,7 @@ const AuthShell = ({
   editorialQuote,
   editorialCaptionLeft,
   editorialCaptionRight,
+  editorialVisual = AUTH_EDITORIAL_MOCK_DATA,
   children,
 }: AuthShellProps) => {
   const [imageError, setImageError] = useState(false);
@@ -218,8 +212,8 @@ const AuthShell = ({
           {!imageError && (
             <Box
               component="img"
-              src={AUTH_EDITORIAL_IMAGE}
-              alt="Darkness Collection Istanbul Twilight Editorial"
+              src={editorialVisual.imageUrl}
+              alt={editorialVisual.imageAlt}
               onError={() => setImageError(true)}
               sx={{
                 position: "absolute",
@@ -347,7 +341,7 @@ const AuthShell = ({
                 maxWidth: 480,
               }}
             >
-              {PILLARS.map((pillar) => (
+              {editorialVisual.pillars.map((pillar) => (
                 <Box
                   key={pillar.title}
                   sx={{

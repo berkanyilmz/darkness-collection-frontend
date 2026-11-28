@@ -3,6 +3,10 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import CircularProgress from '@mui/material/CircularProgress';
 import { RootState } from '@/store/store';
 import { useRefreshMutation, useLazyMeQuery } from '@/features/auth/auth';
 import { setCredentials, setUser, logOut } from '@/features/auth/slices/authSlices';
@@ -49,7 +53,7 @@ export default function DashboardLayout({
             } catch (error) {
                 // Refresh token süresi bitmişse veya çerez yoksa oturumu temizle ve login'e at
                 dispatch(logOut());
-                router.replace('auth/login');
+                router.replace('/auth/login');
                 return;
             } finally {
                 if (isMounted) {
@@ -77,9 +81,22 @@ export default function DashboardLayout({
     // Oturum kontrol edilirken ekranın flaşlamasını önle
     if (isCheckingSession) {
         return (
-            <div className="flex h-screen w-full items-center justify-center bg-gray-950 text-white">
-                <p className="animate-pulse text-lg">Oturum doğrulanıyor...</p>
-            </div>
+            <Stack
+                spacing={2}
+                sx={{
+                    height: '100vh',
+                    width: '100%',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    bgcolor: 'background.default',
+                    color: 'text.primary',
+                }}
+            >
+                <CircularProgress size={28} color="primary" />
+                <Typography variant="body1" color="text.secondary">
+                    Oturum doğrulanıyor...
+                </Typography>
+            </Stack>
         );
     }
 
@@ -89,11 +106,18 @@ export default function DashboardLayout({
     }
 
     return (
-        <div className="flex min-h-screen bg-gray-100">
+        <Box
+            sx={{
+                display: 'flex',
+                minHeight: '100vh',
+                bgcolor: 'background.default',
+                color: 'text.primary',
+            }}
+        >
             {/* İleride oluşturacağın Sidebar bileşenini buraya koyabilirsin */}
-            <main className="flex-1 p-6">
+            <Box component="main" sx={{ flex: 1, p: 3 }}>
                 {children}
-            </main>
-        </div>
+            </Box>
+        </Box>
     );
 }

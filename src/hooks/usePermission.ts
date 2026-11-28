@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 
 export const usePermission = () => {
-    const { accessToken, user, isAuthenticated} = useSelector((state: RootState) => state.auth)
+    const { accessToken, user, isAuthenticated } = useSelector((state: RootState) => state.auth)
 
     const allowedPages = user?.allowedPages || [];
     const allowedMenus = user?.allowedMenus || [];
@@ -15,9 +15,9 @@ export const usePermission = () => {
         return allowedPages.some((allowedPath) => pathname.startsWith(allowedPath));
     }
 
-    const hasRole = (role: string): boolean => {
+    const hasRole = (targetRole: string): boolean => {
         if (!role) return false;
-        return role.toLocaleLowerCase() === role.toLocaleLowerCase();
+        return role.toLocaleLowerCase() === targetRole.toLocaleLowerCase();
     };
 
     return {

@@ -34,7 +34,7 @@ const HeroSection = ({ data = HERO_MOCK_DATA }: HeroSectionProps) => {
         sx={{
           position: "relative",
           width: "100%",
-          minHeight: { xs: 620, md: "calc(100vh - 112px)" },
+          minHeight: { xs: 620, md: "calc(100vh - 80px)" },
           display: "flex",
           alignItems: "flex-end",
           pt: { xs: 14, md: 18 },

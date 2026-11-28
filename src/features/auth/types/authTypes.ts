@@ -38,3 +38,14 @@ export interface ResendCodeRequest {
     email: string;
     verificationType: VerificationType;
 }
+
+export interface AuthEditorialPillar {
+    title: string;
+    subtitle: string;
+}
+
+export interface AuthEditorialVisualData {
+    imageUrl: string;
+    imageAlt: string;
+    pillars: AuthEditorialPillar[];
+}

@@ -70,7 +70,7 @@ const Header = () => {
                         <IconButton
                             aria-label="Menüyü aç"
                             onClick={() => setMobileMenuOpen(true)}
-                            sx={{ display: { xs: "inline-flex", xl: "none" } }}
+                            sx={{ display: { xs: "inline-flex", lg: "none" } }}
                         >
                             <MenuIcon fontSize="small" />
                         </IconButton>
@@ -122,7 +122,7 @@ const Header = () => {
                         direction="row"
                         spacing={2.5}
                         sx={{
-                            display: { xs: "none", xl: "flex" },
+                            display: { xs: "none", lg: "flex" },
                             alignItems: "center",
                         }}
                     >
