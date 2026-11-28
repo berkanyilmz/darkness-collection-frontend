@@ -6,9 +6,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import { bodoni } from "@/utils/theme/Typography";
 import { HERO_MOCK_DATA } from "../data/homeMockData";
 import type { HeroData } from "../types/homeTypes";
+import DarknessHeroLogo from "./DarknessHeroLogo";
 
 interface HeroSectionProps {
   data?: HeroData;
@@ -120,32 +120,12 @@ const HeroSection = ({ data = HERO_MOCK_DATA }: HeroSectionProps) => {
               </Typography>
             </Stack>
 
-            {/* Editorial Headline & Subtitle */}
-            <Stack spacing={1.5} sx={{ maxWidth: 680 }}>
-              <Typography
-                variant="h1"
-                sx={{
-                  fontFamily: bodoni.style.fontFamily,
-                  fontSize: { xs: "2.5rem", sm: "3.5rem", md: "4.875rem" },
-                  fontWeight: 500,
-                  lineHeight: 0.96,
-                  letterSpacing: "-0.02em",
-                  textTransform: "uppercase",
-                  color: "text.primary",
-                }}
-              >
-                {data.titlePrimary}
-                <Box
-                  component="span"
-                  sx={{
-                    display: "block",
-                    fontStyle: "italic",
-                    fontWeight: 400,
-                  }}
-                >
-                  {data.titleAccent}
-                </Box>
-              </Typography>
+            {/* Editorial Animated SVG Headline & Subtitle */}
+            <Stack spacing={2} sx={{ maxWidth: 680 }}>
+              <DarknessHeroLogo
+                primaryWord={data.titlePrimary}
+                secondaryWord={data.titleAccent}
+              />
 
               <Typography
                 sx={{
