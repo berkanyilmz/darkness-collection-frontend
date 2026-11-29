@@ -1,4 +1,4 @@
-import type { HeroData } from "../types/homeTypes";
+import type { AtelierTickerItem, HeroData } from "../types/homeTypes";
 
 export const HERO_MOCK_DATA: HeroData = {
   badge: "Sonbahar / Kış Koleksiyonu 2025",
@@ -19,3 +19,27 @@ export const HERO_MOCK_DATA: HeroData = {
   },
   scrollLabel: "Aşağı Kaydırın",
 };
+
+export const ATELIER_TICKER_MOCK_DATA: AtelierTickerItem[] = [
+  {
+    title: "MİMARİ FORM",
+    subtitle: "Özgün Heykelsi Silüet",
+  },
+  {
+    title: "PREMİUM DERİ",
+    subtitle: "Seçkin Dokulu Nappa",
+  },
+  {
+    title: "PALADYUM",
+    subtitle: "Masif Gümüş & Aksam",
+  },
+  {
+    title: "KAPSÜL SERİ",
+    subtitle: "Sınırlı Adet Tasarım",
+  },
+  {
+    title: "SHOPIER GÜVENCESİ",
+    subtitle: "Güvenli Ödeme & Taksit",
+    accent: true,
+  },
+];

@@ -14,3 +14,9 @@ export interface HeroData {
   secondaryCta: HeroAction;
   scrollLabel: string;
 }
+
+export interface AtelierTickerItem {
+  title: string;
+  subtitle: string;
+  accent?: boolean;
+}
