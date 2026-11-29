@@ -9,6 +9,7 @@ import { setCredentials, logOut } from '@/features/auth/slices/authSlices';
 import { AuthResponse } from "@/features/auth/types/authTypes";
 import { BackendErrorResponse, NormalizedError } from "@/utils/error/errorType";
 import { getErrorMessageByCode } from "@/utils/error/errorMessages";
+import type { ApiResponse } from "@/app/api/type";
 
 const PUBLIC_AUTH_URLS = [
     '/auth/login',
@@ -49,7 +50,10 @@ const customBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryEr
                 method: 'POST',
             }, api, extraOptions);
 
-        if (refreshResult.data) {
+        const refreshResponse = refreshResult.data as ApiResponse<AuthResponse> | undefined;
+        const accessToken = refreshResponse?.data?.accessToken;
+
+        if (accessToken) {
             const { accessToken } = refreshResult.data as AuthResponse;
             // Yeni access token'ı store'a kaydet
             api.dispatch(setCredentials({ accessToken }));

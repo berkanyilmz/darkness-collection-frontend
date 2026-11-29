@@ -16,20 +16,14 @@ const Providers = ({ children }: { children: ReactNode }) => {
   }, []);
 
   if (!isClient) {
-    return (
-      <Provider store={store}>
-        <ThemeRegistry>
-          {children}
-        </ThemeRegistry>
-      </Provider>
-    );
+    return null; // Sunucu tarafında render edilmesini engellemek için null döndür
   }
 
   return (
     <Provider store={store}>
       <PersistGate loading={<div>Loading...</div>} persistor={persistor}>
         <ThemeRegistry>
-            {children}
+          {children}
         </ThemeRegistry>
       </PersistGate>
     </Provider>

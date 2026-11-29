@@ -47,15 +47,15 @@ const Login = () => {
         password,
       }).unwrap();
 
-      if (response?.accessToken) {
-        dispatch(setCredentials({ accessToken: response.accessToken }));
+      if (response?.data?.accessToken) {
+        dispatch(setCredentials({ accessToken: response.data.accessToken }));
       }
       router.push("/dashboard");
     } catch (error) {
       const normalizedError = error as NormalizedError;
       setErrorMessage(
         normalizedError?.data?.Message ||
-          "Giriş yapılamadı. Lütfen bilgilerinizi kontrol ediniz."
+        "Giriş yapılamadı. Lütfen bilgilerinizi kontrol ediniz."
       );
     }
   };

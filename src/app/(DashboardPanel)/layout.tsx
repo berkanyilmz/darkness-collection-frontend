@@ -12,6 +12,8 @@ import { useRefreshMutation, useLazyMeQuery } from '@/features/auth/auth';
 import { setCredentials, setUser, logOut } from '@/features/auth/slices/authSlices';
 import { usePermission } from '@/hooks/usePermission';
 
+let ongoingRefreshPromise: Promise<string> | null = null;
+
 export default function DashboardLayout({
     children,
 }: {
@@ -38,8 +40,15 @@ export default function DashboardLayout({
 
                 // Sayfa yenilendiyse (RAM'de token yoksa) çerezden yeni token al
                 if (!currentToken) {
-                    const refreshRes = await refresh().unwrap();
-                    currentToken = refreshRes.accessToken;
+                    if (!ongoingRefreshPromise) {
+                        ongoingRefreshPromise = refresh()
+                            .unwrap()
+                            .then((res) => res.data.accessToken)
+                            .finally(() => {
+                                ongoingRefreshPromise = null;
+                            });
+                    }
+                    currentToken = await ongoingRefreshPromise;
                     dispatch(setCredentials({ accessToken: currentToken }));
                 }
 
@@ -47,7 +56,7 @@ export default function DashboardLayout({
                 if (currentToken) {
                     const userProfile = await triggerMe().unwrap();
                     if (isMounted) {
-                        dispatch(setUser(userProfile));
+                        dispatch(setUser(userProfile.data));
                     }
                 }
             } catch (error) {

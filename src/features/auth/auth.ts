@@ -30,26 +30,26 @@ export const authApi = apiSlice.injectEndpoints({
             })
         }),
         // User Login Endpoint
-        login: builder.mutation<AuthResponse, AuthRequest>({
+        login: builder.mutation<ApiResponse<AuthResponse>, AuthRequest>({
             query: (credentials) => ({
                 url: '/auth/login',
                 method: 'POST',
                 body: credentials,
             }),
         }),
-        refresh: builder.mutation<AuthResponse, void>({
+        refresh: builder.mutation<ApiResponse<AuthResponse>, void>({
             query: () => ({
                 url: '/auth/refresh',
                 method: 'POST',
             })
         }),
-        logout: builder.mutation<void, void>({
+        logout: builder.mutation<ApiResponse<void>, void>({
             query: () => ({
                 url: '/auth/logout',
                 method: 'POST',
             }),
         }),
-        me: builder.query<UserDto, void>({
+        me: builder.query<ApiResponse<UserDto>, void>({
             query: () => 'users/me',
         }),
 
