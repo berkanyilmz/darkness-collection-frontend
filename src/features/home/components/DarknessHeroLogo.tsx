@@ -81,7 +81,7 @@ const renderWordRow = (
                 fill="#F5F5F7"
                 fillOpacity={0}
                 stroke={strokeColor}
-                strokeWidth={0.18}
+                strokeWidth={0.26}
                 strokeLinecap="square"
                 strokeLinejoin="miter"
               />
@@ -103,80 +103,85 @@ const DarknessHeroLogo = ({
     const root = rootRef.current;
     if (!root) return;
 
-    const primaryPaths = root.querySelectorAll<SVGPathElement>(".hero-word-primary");
-    const secondaryPaths = root.querySelectorAll<SVGPathElement>(".hero-word-secondary");
+    let scope: ReturnType<typeof createScope> | null = null;
+    let frameId = 0;
 
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      [...primaryPaths, ...secondaryPaths].forEach((el) => {
-        el.style.fillOpacity = "1";
-        el.style.strokeOpacity = "0.15";
-      });
-      return;
-    }
-
-    const scope = createScope({ root }).add(() => {
-      const primaryDrawables = createDrawable(primaryPaths);
-      const secondaryDrawables = createDrawable(secondaryPaths);
-
-      const timeline = createTimeline({
-        defaults: {
-          ease: "inOutQuart",
-        },
-      });
-
-      timeline
-        .add(
-          primaryDrawables,
-          {
-            draw: ["0 0", "0 1"],
-            duration: 1200,
-            delay: stagger(65),
-          },
-          0
-        )
-        .add(
-          secondaryDrawables,
-          {
-            draw: ["0 0", "0 1"],
-            duration: 1200,
-            delay: stagger(55),
-          },
-          0
-        )
-        .add(
-          primaryPaths,
-          {
-            fillOpacity: [0, 1],
-            strokeOpacity: [1, 0.15],
-            duration: 650,
-            delay: stagger(40),
-            ease: "outQuad",
-          },
-          "-=550"
-        )
-        .add(
-          secondaryPaths,
-          {
-            fillOpacity: [0, 0.96],
-            strokeOpacity: [1, 0.2],
-            duration: 650,
-            delay: stagger(35),
-            ease: "outQuad",
-          },
-          "<"
+    const startTimer = window.setTimeout(() => {
+      frameId = window.requestAnimationFrame(() => {
+        const primaryPaths =
+          root.querySelectorAll<SVGPathElement>(".hero-word-primary");
+        const secondaryPaths = root.querySelectorAll<SVGPathElement>(
+          ".hero-word-secondary"
         );
-    });
+
+        if (!primaryPaths.length && !secondaryPaths.length) return;
+
+        scope = createScope({ root }).add(() => {
+          const primaryDrawables = createDrawable(primaryPaths);
+          const secondaryDrawables = createDrawable(secondaryPaths);
+
+          root.style.opacity = "1";
+
+          const timeline = createTimeline({
+            defaults: {
+              ease: "inOutQuart",
+            },
+          });
+
+          timeline
+            .add(
+              primaryDrawables,
+              {
+                draw: ["0 0", "0 1"],
+                duration: 1200,
+                delay: stagger(65),
+              },
+              0
+            )
+            .add(
+              secondaryDrawables,
+              {
+                draw: ["0 0", "0 1"],
+                duration: 1200,
+                delay: stagger(55),
+              },
+              0
+            )
+            .add(
+              primaryPaths,
+              {
+                fillOpacity: [0, 1],
+                strokeOpacity: [1, 0.15],
+                duration: 650,
+                delay: stagger(40),
+                ease: "outQuad",
+              },
+              "-=550"
+            )
+            .add(
+              secondaryPaths,
+              {
+                fillOpacity: [0, 0.96],
+                strokeOpacity: [1, 0.2],
+                duration: 650,
+                delay: stagger(35),
+                ease: "outQuad",
+              },
+              "<"
+            );
+        });
+      });
+    }, 180);
 
     return () => {
-      scope.revert();
+      window.clearTimeout(startTimer);
+      window.cancelAnimationFrame(frameId);
+      scope?.revert();
     };
   }, [primaryWord, secondaryWord]);
 
   return (
-    <Box ref={rootRef}>
+    <Box ref={rootRef} sx={{ opacity: 0 }}>
       <Typography variant="h1" sx={visuallyHidden}>
         {primaryWord} {secondaryWord}
       </Typography>
