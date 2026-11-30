@@ -3,7 +3,7 @@
 - `refreshToken` yalnızca Backend tarafından yönetilen HttpOnly Cookie'de saklanır; Frontend JavaScript tarafında erişilmez. Tüm API isteklerinde `credentials: 'include'` kullanılır.
 - `store.ts` içinde ikinci bir `persistReducer` sarmalaması yapılmaz; persist yalnızca `rootReducer.ts` içindeki `auth` slice'ına uygulanır.
 - Her kullanıcının tek bir `role` değeri vardır. Sayfa erişimleri ve sol menü (Sidebar) hardcode edilmez; `GET /users/me` yanıtından gelen `allowedPages` ve `allowedMenus` üzerinden `usePermission` kancası ile yönetilir.
-- `(DashboardPanel)/layout.tsx` F5 sonrası `/auth/refresh` + `/users/me` oturum kurtarmasını ve yetkisiz URL'lerde `/403` yönlendirmesini üstlenir.
+- `401` sonrası `/auth/refresh` token yenilemesi tek merkezden `src/app/api/customBaseQuery.ts` içinde paylaşılan `ongoingRefreshPromise` kilidi ile yönetilir; `(DashboardPanel)/layout.tsx` içinde ayrıca manuel `/auth/refresh` çağrılmaz, yalnızca `/users/me` oturum/profil doğrulaması ve yetkisiz URL'lerde `/403` yönlendirmesi yapılır.
 
 ## UI & MUI Tasarım Mimarisi Kuralları
 - Proje arayüzü yalnızca **Material UI (`@mui/material` v9, `@mui/icons-material`)** ile geliştirilir; düz HTML form/buton/SVG elemanları veya Tailwind utility sınıfları kullanılmaz. Dış tasarım çıktıları (Stitch `code.html` vb.) yalnızca görsel referanstır ve MUI bileşenlerine çevrilir.

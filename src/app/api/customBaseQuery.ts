@@ -11,6 +11,8 @@ import { BackendErrorResponse, NormalizedError } from "@/utils/error/errorType";
 import { getErrorMessageByCode } from "@/utils/error/errorMessages";
 import type { ApiResponse } from "@/app/api/type";
 
+let ongoingRefreshPromise: Promise<string | undefined> | null = null;
+
 const PUBLIC_AUTH_URLS = [
     '/auth/login',
     '/auth/refresh',
@@ -43,27 +45,39 @@ const customBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryEr
             return result;
         }
 
-        // Yeni bir access token almak için refresh token ile istek at
-        const refreshResult = await baseQuery(
-            {
-                url: '/auth/refresh',
-                method: 'POST',
-            }, api, extraOptions);
+        if (!ongoingRefreshPromise) {
+            ongoingRefreshPromise = (async () => {
+                const refreshResult = await baseQuery(
+                    {
+                        url: '/auth/refresh',
+                        method: 'POST',
+                    },
+                    api,
+                    extraOptions
+                );
 
-        const refreshResponse = refreshResult.data as ApiResponse<AuthResponse> | undefined;
-        const accessToken = refreshResponse?.data?.accessToken;
+                const refreshResponse = refreshResult.data as ApiResponse<AuthResponse> | undefined;
+                const newToken = refreshResponse?.data?.accessToken;
 
-        if (accessToken) {
-            const { accessToken } = refreshResult.data as AuthResponse;
-            // Yeni access token'ı store'a kaydet
-            api.dispatch(setCredentials({ accessToken }));
+                if (newToken) {
+                    api.dispatch(setCredentials({ accessToken: newToken }));
+                    return newToken;
+                }
+                return undefined;
+            })().finally(() => {
+                ongoingRefreshPromise = null;
+            });
+        }
 
-            // Orijinal isteği tekrar dene
+        const newAccessToken = await ongoingRefreshPromise;
+
+        if (newAccessToken) {
+            // Orijinal isteği yeni token ile tekrar dene
             result = await baseQuery(args, api, extraOptions);
         } else {
-            // Refresh token geçersiz veya süresi dolmuş, kullanıcıyı çıkış yaptır
+            // Refresh token geçersiz veya süresi dolmuş
             api.dispatch(logOut());
-            if (typeof window !== 'undefined') {
+            if (typeof window !== 'undefined' && window.location.pathname !== '/auth/login') {
                 window.location.href = '/auth/login';
             }
         }

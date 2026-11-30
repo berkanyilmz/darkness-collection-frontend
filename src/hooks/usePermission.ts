@@ -12,7 +12,7 @@ export const usePermission = () => {
         if (pathname === '/dashboard' || pathname === '/403') {
             return true;
         }
-        return allowedPages.some((allowedPath) => pathname.startsWith(allowedPath));
+        return allowedPages.some((allowedPath) => allowedPath || pathname.startsWith(`${allowedPath}/`));
     }
 
     const hasRole = (targetRole: string): boolean => {
