@@ -1,6 +1,9 @@
 "use client";
 
-import Snackbar, { SnackbarCloseReason } from "@mui/material/Snackbar";
+import Snackbar, {
+    type SnackbarCloseReason,
+    type SnackbarProps,
+} from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 
 export interface CustomAlertProps {
@@ -9,6 +12,7 @@ export interface CustomAlertProps {
     message: string;
     severity?: "error" | "warning" | "info" | "success";
     autoHideDuration?: number;
+    anchorOrigin?: SnackbarProps["anchorOrigin"];
 }
 
 const CustomAlert = ({
@@ -17,10 +21,11 @@ const CustomAlert = ({
     message,
     severity = "info",
     autoHideDuration = 5000,
+    anchorOrigin = { vertical: "bottom", horizontal: "right" },
 }: CustomAlertProps) => {
-
-    const handleClose = (_?: React.SyntheticEvent | Event | null,
-        reason?: SnackbarCloseReason,
+    const handleClose = (
+        _?: React.SyntheticEvent | Event | null,
+        reason?: SnackbarCloseReason
     ) => {
         if (reason === "clickaway") {
             return;
@@ -33,7 +38,7 @@ const CustomAlert = ({
             open={open}
             autoHideDuration={autoHideDuration}
             onClose={handleClose}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            anchorOrigin={anchorOrigin}
         >
             <Alert
                 onClose={handleClose}
@@ -45,6 +50,6 @@ const CustomAlert = ({
             </Alert>
         </Snackbar>
     );
-}
+};
 
 export default CustomAlert;

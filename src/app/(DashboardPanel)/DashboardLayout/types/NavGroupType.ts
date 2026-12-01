@@ -1,21 +1,6 @@
-import type { ChipProps } from "@mui/material/Chip";
-import type { ElementType } from "react";
+import type { MenuItemType } from "./MenuItemsType";
 
-export interface NavGroupType {
-    id?: string;
-    navlabel?: boolean;
-    subheader?: string;
-    title?: string;
-    // icon?: React.ReactNode;
-    icon?: React.ElementType;
-    href?: string;
-    children?: NavGroupType[];
-    chip?: string;
-    chipColor?: ChipProps["color"];
-    variant?: string | ChipProps["variant"];
-    external?: boolean;
+export interface NavGroupType extends MenuItemType {
     level?: number;
     onClick?: (event: React.MouseEvent<HTMLElement>) => void;
-    subtitle?: string;
-    disabled?: boolean;
 }

@@ -1,14 +1,13 @@
-import { uniqueId } from "lodash"
-import { MenuItemType } from "../../types/MenuItemsType"
-import DashboardIcon from '@mui/icons-material/Dashboard';
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import type { MenuItemType } from "../../types/MenuItemsType";
 
-const menuItems: MenuItemType[] = [
+const defaultDashboardMenuItems: MenuItemType[] = [
     {
-        id: uniqueId(),
+        id: "dashboard-home",
         title: "Yönetim Paneli",
-        icon: DashboardIcon,
+        icon: DashboardOutlinedIcon,
         href: "/dashboard",
-    }
-]
+    },
+];
 
-export default menuItems;
+export default defaultDashboardMenuItems;

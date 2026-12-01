@@ -7,6 +7,7 @@ export interface MenuItemType {
     navlabel?: boolean;
     subheader?: string;
     title?: string;
+    subtitle?: string;
     icon?: ElementType;
     href?: string;
     children?: MenuItemType[];
@@ -14,4 +15,5 @@ export interface MenuItemType {
     chipColor?: ChipProps["color"];
     variant?: ChipProps["variant"];
     external?: boolean;
+    disabled?: boolean;
 }

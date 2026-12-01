@@ -1,17 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import { useDispatch, useSelector } from 'react-redux';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
-import { RootState } from '@/store/store';
-import { useLazyMeQuery } from '@/features/auth/auth';
-import { setUser, logOut } from '@/features/auth/slices/authSlices';
-import { usePermission } from '@/hooks/usePermission';
-
+import React, { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import CircularProgress from "@mui/material/CircularProgress";
+import { RootState } from "@/store/store";
+import { useLazyMeQuery } from "@/features/auth/auth";
+import { setUser, logOut } from "@/features/auth/slices/authSlices";
+import { usePermission } from "@/hooks/usePermission";
+import Sidebar from "./DashboardLayout/vertical/sidebar/Sidebar";
+import DashboardHeader from "./DashboardLayout/vertical/header/Header";
 
 export default function DashboardLayout({
     children,
@@ -42,7 +43,7 @@ export default function DashboardLayout({
             } catch {
                 if (isMounted) {
                     dispatch(logOut());
-                    router.replace('/auth/login');
+                    router.replace("/auth/login");
                 }
             }
         };
@@ -58,7 +59,7 @@ export default function DashboardLayout({
     useEffect(() => {
         if (!isCheckingSession && user) {
             if (!canAccess(pathname)) {
-                router.replace('/403');
+                router.replace("/403");
             }
         }
     }, [pathname, isCheckingSession, user, canAccess, router]);
@@ -69,12 +70,12 @@ export default function DashboardLayout({
             <Stack
                 spacing={2}
                 sx={{
-                    height: '100vh',
-                    width: '100%',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    bgcolor: 'background.default',
-                    color: 'text.primary',
+                    height: "100vh",
+                    width: "100%",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    bgcolor: "background.default",
+                    color: "text.primary",
                 }}
             >
                 <CircularProgress size={28} color="primary" />
@@ -91,53 +92,38 @@ export default function DashboardLayout({
     }
 
     return (
-        <MainWrapper className={customizer.activeMode === 'dark' ? 'darkbg mainwrapper' : 'mainwrapper'}>
-            <title>E-Dershane</title>
-            {/* ------------------------------------------- */}
-            {/* Sidebar */}
-            {/* ------------------------------------------- */}
-            {customizer.isHorizontal ? "" : <Sidebar />}
-            {/* ------------------------------------------- */}
-            {/* Main Wrapper */}
-            {/* ------------------------------------------- */}
-            <PageWrapper
-                className="page-wrapper"
+        <Box
+            sx={{
+                display: "flex",
+                minHeight: "100vh",
+                width: "100%",
+                bgcolor: "background.default",
+                color: "text.primary",
+            }}
+        >
+            <Sidebar />
+
+            <Box
                 sx={{
-                    ...(customizer.isCollapse && {
-                        [theme.breakpoints.up("lg")]: {
-                            ml: `${customizer.MiniSidebarWidth}px`,
-                        },
-                    }),
+                    flex: 1,
+                    minWidth: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    minHeight: "100vh",
                 }}
             >
-                {/* ------------------------------------------- */}
-                {/* Header */}
-                {/* ------------------------------------------- */}
-                {customizer.isHorizontal ? <HorizontalHeader /> : <Header />}
-                {/* PageContent */}
-                {customizer.isHorizontal ? <Navigation /> : ""}
-                <Container
+                <DashboardHeader />
+
+                <Box
+                    component="main"
                     sx={{
-                        pt: '30px',
-                        maxWidth: customizer.isLayout === "boxed" ? "lg" : "100%!important",
+                        flex: 1,
+                        p: { xs: 2.5, md: 4 },
                     }}
                 >
-                    {/* ------------------------------------------- */}
-                    {/* PageContent */}
-                    {/* ------------------------------------------- */}
-
-                    <Box sx={{ minHeight: "calc(100vh - 170px)" }}>
-                        {/* <Outlet /> */}
-                        {children}
-                        {/* <Index /> */}
-                    </Box>
-
-                    {/* ------------------------------------------- */}
-                    {/* End Page */}
-                    {/* ------------------------------------------- */}
-                </Container>
-                <Customizer />
-            </PageWrapper>
-        </MainWrapper>
+                    {children}
+                </Box>
+            </Box>
+        </Box>
     );
 }

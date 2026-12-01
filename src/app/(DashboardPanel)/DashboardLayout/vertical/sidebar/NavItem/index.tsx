@@ -1,140 +1,136 @@
-import React, { ElementType } from "react";
+"use client";
 
-// mui imports
-import Chip, { ChipProps } from '@mui/material/Chip';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
-
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Typography from '@mui/material/Typography';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { styled, useTheme } from '@mui/material/styles';
-import { useSelector } from "@/store/useTypedHooks";
+import React from "react";
+import Chip from "@mui/material/Chip";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { styled, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import { AppState } from "@/store/rootReducer";
-
 import LinkBehavior from "@/app/components/shared/LinkBehavior/LinkBehavior";
 import type { ListItemStyledProps } from "@/app/components/shared/types/ListItemStyledProps";
+import type { NavGroupType } from "../../../types/NavGroupType";
 
-type NavGroup = {
-    id?: string;
-    navlabel?: boolean;
-    subheader?: string;
-    title?: string;
-    icon?: ElementType | null;
-    href?: string;
-    children?: NavGroup[];
-    chip?: string;
-    chipColor?: ChipProps["color"];
-    variant?: ChipProps["variant"];
-    external?: boolean;
-    level?: number;
-    onClick?: React.MouseEvent<HTMLButtonElement, MouseEvent>;
-    disabled?: boolean;
-    subtitle?: string;
-};
-
-interface ItemType {
-    item: NavGroup;
+interface NavItemProps {
+    item: NavGroupType;
     onClick: (event: React.MouseEvent<HTMLElement>) => void;
     hideMenu?: boolean;
     level?: number;
     pathDirect: string;
 }
 
+interface StyledNavButtonProps extends ListItemStyledProps {
+    level?: number;
+    hideMenu?: boolean;
+}
+
+const NavItemButtonStyled = styled(ListItemButton, {
+    shouldForwardProp: (prop) => prop !== "level" && prop !== "hideMenu",
+})<StyledNavButtonProps>(({ theme, level = 1, hideMenu }) => ({
+    whiteSpace: "nowrap",
+    marginBottom: "4px",
+    padding: "10px 12px",
+    borderRadius: theme.shape.borderRadius,
+    borderLeft: "2px solid transparent",
+    backgroundColor: "transparent",
+    color: theme.palette.text.secondary,
+    justifyContent: hideMenu ? "center" : "flex-start",
+    paddingLeft: hideMenu ? "12px" : level > 1 ? `${level * 14}px` : "12px",
+    transition: "all 0.2s ease",
+    "&:hover": {
+        backgroundColor: theme.palette.action.hover,
+        color: theme.palette.text.primary,
+        borderLeftColor: theme.palette.secondary.main,
+    },
+    "&.Mui-selected": {
+        color: theme.palette.primary.contrastText,
+        backgroundColor: level > 1 ? "rgba(122, 24, 37, 0.18)" : theme.palette.primary.main,
+        borderLeftColor: theme.palette.primary.main,
+        "&:hover": {
+            backgroundColor: level > 1 ? "rgba(122, 24, 37, 0.28)" : theme.palette.primary.dark,
+            color: theme.palette.primary.contrastText,
+        },
+    },
+}));
 
 export default function NavItem({
     item,
-    level,
+    level = 1,
     pathDirect,
-    hideMenu,
+    hideMenu = false,
     onClick,
-}: ItemType) {
+}: NavItemProps) {
     const theme = useTheme();
     const lgDown = useMediaQuery(theme.breakpoints.down("lg"));
-    const customizer = useSelector((state: AppState) => state.customizer);
-    const Icon = item?.icon;
     const { t } = useTranslation();
-    const itemIcon = Icon ?
-        (level ?? 1) > 1 ? (
-            <Icon stroke={1.5} size="1rem" />
-        ) : (
-            <Icon stroke={1.5} size="1.3rem" />
-        ) : null;
 
-
-    const ListItemStyled = styled(ListItemButton)<ListItemStyledProps>(({ theme }) => ({
-        whiteSpace: "nowrap",
-        marginBottom: "2px",
-        padding: "8px 10px",
-        borderRadius: `${customizer.borderRadius}px`,
-        backgroundColor: (level ?? 1) > 1 ? "transparent !important" : "inherit",
-        color:
-            (level ?? 1) > 1 && pathDirect === item?.href
-                ? `${theme.palette.primary.main}!important`
-                : theme.palette.text.secondary,
-        paddingLeft: hideMenu ? "10px" : (level ?? 1) > 2 ? `${(level ?? 1) * 15}px` : "10px",
-        "&:hover": {
-            backgroundColor: theme.palette.primary.light,
-            color: theme.palette.primary.main,
-        },
-        "&.Mui-selected": {
-            color: "white",
-            backgroundColor: theme.palette.primary.main,
-            "&:hover": {
-                backgroundColor: theme.palette.primary.main,
-                color: "white",
-            },
-        },
-    }));
-
+    const Icon = item?.icon;
+    const isSelected =
+        Boolean(item.href) &&
+        (pathDirect === item.href ||
+            (item.href !== "/dashboard" && pathDirect.startsWith(`${item.href}/`)));
 
     return (
-        <List component="li" disablePadding key={item?.id && item.title}>
-            <ListItemStyled
+        <ListItem disablePadding>
+            <NavItemButtonStyled
                 component={LinkBehavior}
                 href={item.href ?? "#"}
                 rel={item.external ? "noopener noreferrer" : undefined}
-                target={item.external ? "_blank" : "_self"}
+                target={item.external ? "_blank" : undefined}
                 disabled={item.disabled}
-                selected={pathDirect === item.href}
+                selected={isSelected}
+                level={level}
+                hideMenu={hideMenu}
                 onClick={lgDown ? onClick : undefined}
             >
-                <ListItemIcon
-                    sx={{
-                        minWidth: "36px",
-                        p: "3px 0",
-                        color:
-                            (level ?? 1) > 1 && pathDirect === item?.href
-                                ? `${theme.palette.primary.main}!important`
-                                : "inherit",
-                    }}
-                >
-                    {itemIcon}
-                </ListItemIcon>
-                <ListItemText>
-                    {hideMenu ? "" : <>{t(`${item?.title}`)}</>}
-                    <br />
-                    {item?.subtitle ? (
-                        <Typography variant="caption">
-                            {hideMenu ? "" : item?.subtitle}
-                        </Typography>
-                    ) : (
-                        ""
-                    )}
-                </ListItemText>
+                {Icon && (
+                    <ListItemIcon
+                        sx={{
+                            minWidth: hideMenu ? "auto" : 34,
+                            color: "inherit",
+                            justifyContent: "center",
+                        }}
+                    >
+                        <Icon sx={{ fontSize: level > 1 ? 18 : 20 }} />
+                    </ListItemIcon>
+                )}
 
-                {!item?.chip || hideMenu ? null : (
-                    <Chip
-                        color={item?.chipColor}
-                        variant={item?.variant ? item?.variant : "filled"}
-                        size="small"
-                        label={item?.chip}
+                {!hideMenu && (
+                    <ListItemText
+                        primary={item.title ? t(item.title) : ""}
+                        secondary={
+                            item.subtitle ? (
+                                <Typography variant="caption" color="text.secondary">
+                                    {item.subtitle}
+                                </Typography>
+                            ) : null
+                        }
+                        slotProps={{
+                            primary: {
+                                sx: {
+                                    fontSize: "0.75rem",
+                                    fontWeight: isSelected ? 600 : 500,
+                                    letterSpacing: "0.08em",
+                                    textTransform: "uppercase",
+                                },
+                            },
+                        }}
                     />
                 )}
-            </ListItemStyled>
-            {/* </Link> */}
-        </List>
+
+                {!hideMenu && item.chip && (
+                    <Chip
+                        color={item.chipColor ?? "primary"}
+                        variant={item.variant ?? "filled"}
+                        size="small"
+                        label={item.chip}
+                        sx={{ borderRadius: 0, height: 20, fontSize: "0.625rem" }}
+                    />
+                )}
+            </NavItemButtonStyled>
+        </ListItem>
     );
 }

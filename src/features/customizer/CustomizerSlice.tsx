@@ -1,94 +1,47 @@
-import ThemeColors from '@/utils/theme/ThemeColors';
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-export interface StateType {
-    activeDir: 'ltr' | 'rtl';
-    activeMode: 'light' | 'dark'; // This can be light or dark
-    activeTheme: (typeof ThemeColors)[number]['name']; // BLUE_THEME, GREEN_THEME, BLACK_THEME, PURPLE_THEME, ORANGE_THEME
-    SidebarWidth?: number;
-    MiniSidebarWidth?: number;
-    TopbarHeight?: number;
-    isCollapse?: boolean;
-    isLayout?: string;
-    isSidebarHover?: boolean;
-    isMobileSidebar?: boolean;
-    isHorizontal?: boolean;
-    isLanguage?: string;
-    isCardShadow?: boolean;
-    borderRadius?: number;
+export interface CustomizerState {
+    SidebarWidth: number;
+    MiniSidebarWidth: number;
+    TopbarHeight: number;
+    isCollapse: boolean;
+    isSidebarHover: boolean;
+    isMobileSidebar: boolean;
 }
 
-const initialState: StateType = {
-    activeDir: 'ltr',
-    activeMode: 'light', // This can be light or dark
-    activeTheme: 'PURPLE_THEME', // BLUE_THEME, GREEN_THEME, BLACK_THEME, PURPLE_THEME, ORANGE_THEME
+const initialState: CustomizerState = {
     SidebarWidth: 270,
-    MiniSidebarWidth: 87,
-    TopbarHeight: 70,
-    isLayout: 'boxed', // This can be full or boxed
-    isCollapse: false, // to make sidebar Mini by default
+    MiniSidebarWidth: 80,
+    TopbarHeight: 72,
+    isCollapse: false,
     isSidebarHover: false,
     isMobileSidebar: false,
-    isHorizontal: false,
-    isLanguage: 'tr',
-    isCardShadow: true,
-    borderRadius: 7,
 };
 
 export const CustomizerSlice = createSlice({
-    name: 'customizer',
+    name: "customizer",
     initialState,
     reducers: {
-        setTheme: (state: StateType, action) => {
-            state.activeTheme = action.payload;
-        },
-        setDarkMode: (state: StateType, action) => {
-            state.activeMode = action.payload;
-        },
-
-        setDir: (state: StateType, action) => {
-            state.activeDir = action.payload;
-        },
-        setLanguage: (state: StateType, action) => {
-            state.isLanguage = action.payload;
-        },
-        setCardShadow: (state: StateType, action) => {
-            state.isCardShadow = action.payload;
-        },
         toggleSidebar: (state) => {
             state.isCollapse = !state.isCollapse;
         },
-        hoverSidebar: (state: StateType, action) => {
+        hoverSidebar: (state, action: PayloadAction<boolean>) => {
             state.isSidebarHover = action.payload;
         },
         toggleMobileSidebar: (state) => {
             state.isMobileSidebar = !state.isMobileSidebar;
         },
-        toggleLayout: (state: StateType, action) => {
-            state.isLayout = action.payload;
+        setMobileSidebar: (state, action: PayloadAction<boolean>) => {
+            state.isMobileSidebar = action.payload;
         },
-        toggleHorizontal: (state: StateType, action) => {
-            state.isHorizontal = action.payload;
-        },
-        setBorderRadius: (state: StateType, action) => {
-            state.borderRadius = action.payload;
-        },
-
     },
 });
 
 export const {
-    setTheme,
-    setDarkMode,
-    setDir,
     toggleSidebar,
     hoverSidebar,
     toggleMobileSidebar,
-    toggleLayout,
-    setBorderRadius,
-    toggleHorizontal,
-    setLanguage,
-    setCardShadow,
+    setMobileSidebar,
 } = CustomizerSlice.actions;
 
 export default CustomizerSlice.reducer;

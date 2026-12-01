@@ -1,140 +1,209 @@
-import React, { ElementType } from "react";
+"use client";
 
-// mui imports
-import Chip, { ChipProps } from '@mui/material/Chip';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
+import React from "react";
+import Box from "@mui/material/Box";
+import Drawer from "@mui/material/Drawer";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import MuiLink from "@mui/material/Link";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import { useDispatch, useSelector } from "@/store/useTypedHooks";
+import type { AppState } from "@/store/rootReducer";
+import {
+    hoverSidebar,
+    setMobileSidebar,
+} from "@/features/customizer/CustomizerSlice";
+import { bodoni } from "@/utils/theme/Typography";
+import SidebarItems from "./SideBarItems";
 
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Typography from '@mui/material/Typography';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { styled, useTheme } from '@mui/material/styles';
-import { useSelector } from "@/store/useTypedHooks";
-import { useTranslation } from "react-i18next";
-import { AppState } from "@/store/rootReducer";
-
-import LinkBehavior from "@/app/components/shared/LinkBehavior/LinkBehavior";
-import type { ListItemStyledProps } from "@/app/components/shared/types/ListItemStyledProps";
-
-type NavGroup = {
-    id?: string;
-    navlabel?: boolean;
-    subheader?: string;
-    title?: string;
-    icon?: ElementType | null;
-    href?: string;
-    children?: NavGroup[];
-    chip?: string;
-    chipColor?: ChipProps["color"];
-    variant?: ChipProps["variant"];
-    external?: boolean;
-    level?: number;
-    onClick?: React.MouseEvent<HTMLButtonElement, MouseEvent>;
-    disabled?: boolean;
-    subtitle?: string;
-};
-
-interface ItemType {
-    item: NavGroup;
-    onClick: (event: React.MouseEvent<HTMLElement>) => void;
-    hideMenu?: boolean;
-    level?: number;
-    pathDirect: string;
-}
-
-
-export default function NavItem({
-    item,
-    level,
-    pathDirect,
-    hideMenu,
-    onClick,
-}: ItemType) {
+const Sidebar = () => {
     const theme = useTheme();
-    const lgDown = useMediaQuery(theme.breakpoints.down("lg"));
+    const lgUp = useMediaQuery(theme.breakpoints.up("lg"));
     const customizer = useSelector((state: AppState) => state.customizer);
-    const Icon = item?.icon;
-    const { t } = useTranslation();
-    const itemIcon = Icon ?
-        (level ?? 1) > 1 ? (
-            <Icon stroke={1.5} size="1rem" />
-        ) : (
-            <Icon stroke={1.5} size="1.3rem" />
-        ) : null;
+    const dispatch = useDispatch();
 
+    const isMini = Boolean(lgUp && customizer.isCollapse && !customizer.isSidebarHover);
+    const drawerWidth = isMini ? customizer.MiniSidebarWidth : customizer.SidebarWidth;
 
-    const ListItemStyled = styled(ListItemButton)<ListItemStyledProps>(({ theme }) => ({
-        whiteSpace: "nowrap",
-        marginBottom: "2px",
-        padding: "8px 10px",
-        borderRadius: `${customizer.borderRadius}px`,
-        backgroundColor: (level ?? 1) > 1 ? "transparent !important" : "inherit",
-        color:
-            (level ?? 1) > 1 && pathDirect === item?.href
-                ? `${theme.palette.primary.main}!important`
-                : theme.palette.text.secondary,
-        paddingLeft: hideMenu ? "10px" : (level ?? 1) > 2 ? `${(level ?? 1) * 15}px` : "10px",
-        "&:hover": {
-            backgroundColor: theme.palette.primary.light,
-            color: theme.palette.primary.main,
-        },
-        "&.Mui-selected": {
-            color: "white",
-            backgroundColor: theme.palette.primary.main,
-            "&:hover": {
-                backgroundColor: theme.palette.primary.main,
-                color: "white",
-            },
-        },
-    }));
-
-
-    return (
-        <List component="li" disablePadding key={item?.id && item.title}>
-            <ListItemStyled
-                component={LinkBehavior}
-                href={item.href ?? "#"}
-                rel={item.external ? "noopener noreferrer" : undefined}
-                target={item.external ? "_blank" : "_self"}
-                disabled={item.disabled}
-                selected={pathDirect === item.href}
-                onClick={lgDown ? onClick : undefined}
+    const sidebarContent = (
+        <Box
+            sx={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                bgcolor: "background.paper",
+                color: "text.primary",
+            }}
+        >
+            {/* Brand Header */}
+            <Box
+                sx={{
+                    height: customizer.TopbarHeight,
+                    px: isMini ? 1.5 : 3,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: isMini ? "center" : "flex-start",
+                    flexShrink: 0,
+                }}
             >
-                <ListItemIcon
+                <MuiLink
+                    href="/dashboard"
+                    underline="none"
                     sx={{
-                        minWidth: "36px",
-                        p: "3px 0",
-                        color:
-                            (level ?? 1) > 1 && pathDirect === item?.href
-                                ? `${theme.palette.primary.main}!important`
-                                : "inherit",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1.5,
+                        "&:hover .sidebar-brand": { color: "error.main" },
                     }}
                 >
-                    {itemIcon}
-                </ListItemIcon>
-                <ListItemText>
-                    {hideMenu ? "" : <>{t(`${item?.title}`)}</>}
-                    <br />
-                    {item?.subtitle ? (
-                        <Typography variant="caption">
-                            {hideMenu ? "" : item?.subtitle}
-                        </Typography>
-                    ) : (
-                        ""
-                    )}
-                </ListItemText>
-
-                {!item?.chip || hideMenu ? null : (
-                    <Chip
-                        color={item?.chipColor}
-                        variant={item?.variant ? item?.variant : "filled"}
-                        size="small"
-                        label={item?.chip}
+                    <Box
+                        sx={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: "50% !important",
+                            bgcolor: "primary.main",
+                            boxShadow: "0 0 10px #641C2A",
+                            flexShrink: 0,
+                        }}
                     />
-                )}
-            </ListItemStyled>
-            {/* </Link> */}
-        </List>
+                    {!isMini && (
+                        <Typography
+                            className="sidebar-brand"
+                            component="span"
+                            sx={{
+                                fontFamily: bodoni.style.fontFamily,
+                                fontSize: "1.125rem",
+                                fontWeight: 500,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.2em",
+                                color: "text.primary",
+                                transition: "color 0.2s ease",
+                            }}
+                        >
+                            DARKNESS
+                        </Typography>
+                    )}
+                </MuiLink>
+            </Box>
+
+            <Divider />
+
+            {/* Scrollable Navigation */}
+            <Box sx={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
+                <SidebarItems />
+            </Box>
+
+            {/* Bottom Storefront Link */}
+            <Divider />
+            <Box sx={{ p: isMini ? 1.5 : 2 }}>
+                <MuiLink
+                    href="/"
+                    underline="none"
+                    onClick={() => !lgUp && dispatch(setMobileSidebar(false))}
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: isMini ? "center" : "flex-start",
+                        gap: 1.25,
+                        px: isMini ? 0 : 1.5,
+                        py: 1,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        color: "text.secondary",
+                        transition: "all 0.2s ease",
+                        "&:hover": {
+                            borderColor: "primary.main",
+                            color: "text.primary",
+                            bgcolor: "action.hover",
+                        },
+                    }}
+                >
+                    <StorefrontOutlinedIcon sx={{ fontSize: 18 }} />
+                    {!isMini && (
+                        <Typography
+                            component="span"
+                            sx={{
+                                fontSize: "0.6875rem",
+                                fontWeight: 600,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.18em",
+                            }}
+                        >
+                            Mağazaya Dön
+                        </Typography>
+                    )}
+                </MuiLink>
+            </Box>
+        </Box>
     );
-}
+
+    if (lgUp) {
+        return (
+            <Box
+                component="aside"
+                sx={{
+                    width: customizer.isCollapse
+                        ? customizer.MiniSidebarWidth
+                        : customizer.SidebarWidth,
+                    flexShrink: 0,
+                    transition: theme.transitions.create("width", {
+                        duration: theme.transitions.duration.shortest,
+                    }),
+                }}
+            >
+                <Drawer
+                    anchor="left"
+                    open
+                    variant="permanent"
+                    onMouseEnter={() => customizer.isCollapse && dispatch(hoverSidebar(true))}
+                    onMouseLeave={() => customizer.isCollapse && dispatch(hoverSidebar(false))}
+                    slotProps={{
+                        paper: {
+                            sx: {
+                                width: drawerWidth,
+                                boxSizing: "border-box",
+                                bgcolor: "background.paper",
+                                borderRight: "1px solid",
+                                borderColor: "divider",
+                                borderRadius: 0,
+                                transition: theme.transitions.create("width", {
+                                    duration: theme.transitions.duration.shortest,
+                                }),
+                                overflowX: "hidden",
+                            },
+                        },
+                    }}
+                >
+                    {sidebarContent}
+                </Drawer>
+            </Box>
+        );
+    }
+
+    return (
+        <Drawer
+            anchor="left"
+            open={customizer.isMobileSidebar}
+            onClose={() => dispatch(setMobileSidebar(false))}
+            variant="temporary"
+            slotProps={{
+                paper: {
+                    sx: {
+                        width: customizer.SidebarWidth,
+                        bgcolor: "background.paper",
+                        borderRight: "1px solid",
+                        borderColor: "divider",
+                        borderRadius: 0,
+                    },
+                },
+            }}
+        >
+            <Stack sx={{ height: "100%" }}>{sidebarContent}</Stack>
+        </Drawer>
+    );
+};
+
+export default Sidebar;

@@ -1,11 +1,13 @@
 import { combineReducers } from "@reduxjs/toolkit";
-import authReducer from '@/features/auth/slices/authSlices';
+import { persistReducer } from "redux-persist";
+import authReducer from "@/features/auth/slices/authSlices";
 import apiSlice from "@/features/apiSlice";
 import CustomizerReducer from "@/features/customizer/CustomizerSlice";
+import authPersistConfig from "./authPersistConfig";
 
 const rootReducer = combineReducers({
     customizer: CustomizerReducer,
-    auth: authReducer,
+    auth: persistReducer(authPersistConfig, authReducer),
     [apiSlice.reducerPath]: apiSlice.reducer,
 });
 
