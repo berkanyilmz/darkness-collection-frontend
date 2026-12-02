@@ -7,7 +7,6 @@ import Toolbar from "@mui/material/Toolbar";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
-import Chip from "@mui/material/Chip";
 import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
@@ -31,7 +30,7 @@ const DashboardHeader = () => {
     const dispatch = useDispatch();
     const mdUp = useMediaQuery(theme.breakpoints.up("md"));
     const customizer = useSelector((state: AppState) => state.customizer);
-    const { user, role } = usePermission();
+    const { user } = usePermission();
     const { showSnackbar } = useSnackbar();
     const [logoutMutation, { isLoading: isLoggingOut }] = useLogoutMutation();
 
@@ -117,22 +116,6 @@ const DashboardHeader = () => {
                             {fullName}
                         </Typography>
                     )}
-
-                    {role && (
-                        <Chip
-                            label={role.toUpperCase()}
-                            size="small"
-                            variant="outlined"
-                            color="secondary"
-                            sx={{
-                                borderRadius: 0,
-                                height: 22,
-                                fontSize: "0.625rem",
-                                letterSpacing: "0.14em",
-                            }}
-                        />
-                    )}
-
                     <Tooltip title="Çıkış Yap">
                         <span>
                             <IconButton

@@ -37,6 +37,7 @@ export default function DashboardLayout({
             try {
                 const userProfile = await triggerMe().unwrap();
                 if (isMounted) {
+                    console.log("Kullanıcı profili başarıyla alındı:", userProfile);
                     dispatch(setUser(userProfile.data));
                     setIsCheckingSession(false);
                 }
