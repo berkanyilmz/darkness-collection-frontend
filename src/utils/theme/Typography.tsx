@@ -1,25 +1,32 @@
-import { Bodoni_Moda, Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
-export const bodoni = Bodoni_Moda({
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  subsets: ["latin", "latin-ext"],
+export const bodoni = localFont({
+  src: [
+    {
+      path: "../../assets/fonts/BodoniModa-Variable.ttf",
+      weight: "400 900",
+      style: "normal",
+    },
+    {
+      path: "../../assets/fonts/BodoniModa-Italic-Variable.ttf",
+      weight: "400 900",
+      style: "italic",
+    },
+  ],
   display: "swap",
+  variable: "--font-bodoni",
   fallback: ["Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-export const manrope = Manrope({
-  weight: ["300", "400", "500", "600", "700"],
-  subsets: ["latin", "latin-ext"],
+export const manrope = localFont({
+  src: "../../assets/fonts/Manrope-Variable.ttf",
+  weight: "200 800",
+  style: "normal",
   display: "swap",
+  variable: "--font-manrope",
   fallback: ["Helvetica", "Arial", "sans-serif"],
-});
-
-export const plus = Plus_Jakarta_Sans({
-  weight: ["300", "400", "500", "600", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  fallback: ["Helvetica", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
 const typography = {

@@ -29,14 +29,14 @@ const DashboardHeader = () => {
     const theme = useTheme();
     const router = useRouter();
     const dispatch = useDispatch();
-    const lgUp = useMediaQuery(theme.breakpoints.up("lg"));
+    const mdUp = useMediaQuery(theme.breakpoints.up("md"));
     const customizer = useSelector((state: AppState) => state.customizer);
     const { user, role } = usePermission();
     const { showSnackbar } = useSnackbar();
     const [logoutMutation, { isLoading: isLoggingOut }] = useLogoutMutation();
 
     const handleToggleMenu = () => {
-        if (lgUp) {
+        if (mdUp) {
             dispatch(toggleSidebar());
         } else {
             dispatch(toggleMobileSidebar());
@@ -56,7 +56,7 @@ const DashboardHeader = () => {
     };
 
     const fullName = user
-        ? `${user.userFirstName} ${user.userLastName}`.trim()
+        ? `${user.firstName} ${user.lastName}`.trim()
         : "";
 
     return (
@@ -86,7 +86,7 @@ const DashboardHeader = () => {
                         aria-label="Menüyü aç veya daralt"
                         onClick={handleToggleMenu}
                     >
-                        {lgUp && !customizer.isCollapse ? (
+                        {mdUp && !customizer.isCollapse ? (
                             <MenuOpenIcon fontSize="small" />
                         ) : (
                             <MenuIcon fontSize="small" />
@@ -100,7 +100,7 @@ const DashboardHeader = () => {
                             display: { xs: "none", sm: "block" },
                         }}
                     >
-                        ATELIER YÖNETİM PANELİ
+                        YÖNETİM PANELİ
                     </Typography>
                 </Stack>
 

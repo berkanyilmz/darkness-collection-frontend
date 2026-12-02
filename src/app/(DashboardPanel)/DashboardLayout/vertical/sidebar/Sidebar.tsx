@@ -7,7 +7,6 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import MuiLink from "@mui/material/Link";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import { useDispatch, useSelector } from "@/store/useTypedHooks";
@@ -21,14 +20,15 @@ import SidebarItems from "./SideBarItems";
 
 const Sidebar = () => {
     const theme = useTheme();
-    const lgUp = useMediaQuery(theme.breakpoints.up("lg"));
     const customizer = useSelector((state: AppState) => state.customizer);
     const dispatch = useDispatch();
 
-    const isMini = Boolean(lgUp && customizer.isCollapse && !customizer.isSidebarHover);
-    const drawerWidth = isMini ? customizer.MiniSidebarWidth : customizer.SidebarWidth;
+    const isMini = Boolean(customizer.isCollapse && !customizer.isSidebarHover);
+    const desktopDrawerWidth = isMini
+        ? customizer.MiniSidebarWidth
+        : customizer.SidebarWidth;
 
-    const sidebarContent = (
+    const renderSidebarContent = (mini: boolean, isMobileDrawer: boolean) => (
         <Box
             sx={{
                 height: "100%",
@@ -42,10 +42,10 @@ const Sidebar = () => {
             <Box
                 sx={{
                     height: customizer.TopbarHeight,
-                    px: isMini ? 1.5 : 3,
+                    px: mini ? 1.5 : 3,
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: isMini ? "center" : "flex-start",
+                    justifyContent: mini ? "center" : "flex-start",
                     flexShrink: 0,
                 }}
             >
@@ -69,7 +69,7 @@ const Sidebar = () => {
                             flexShrink: 0,
                         }}
                     />
-                    {!isMini && (
+                    {!mini && (
                         <Typography
                             className="sidebar-brand"
                             component="span"
@@ -98,17 +98,17 @@ const Sidebar = () => {
 
             {/* Bottom Storefront Link */}
             <Divider />
-            <Box sx={{ p: isMini ? 1.5 : 2 }}>
+            <Box sx={{ p: mini ? 1.5 : 2 }}>
                 <MuiLink
                     href="/"
                     underline="none"
-                    onClick={() => !lgUp && dispatch(setMobileSidebar(false))}
+                    onClick={() => isMobileDrawer && dispatch(setMobileSidebar(false))}
                     sx={{
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: isMini ? "center" : "flex-start",
+                        justifyContent: mini ? "center" : "flex-start",
                         gap: 1.25,
-                        px: isMini ? 0 : 1.5,
+                        px: mini ? 0 : 1.5,
                         py: 1,
                         border: "1px solid",
                         borderColor: "divider",
@@ -122,7 +122,7 @@ const Sidebar = () => {
                     }}
                 >
                     <StorefrontOutlinedIcon sx={{ fontSize: 18 }} />
-                    {!isMini && (
+                    {!mini && (
                         <Typography
                             component="span"
                             sx={{
@@ -140,11 +140,13 @@ const Sidebar = () => {
         </Box>
     );
 
-    if (lgUp) {
-        return (
+    return (
+        <>
+            {/* Desktop Permanent Sidebar (md / 900px ve üstü) */}
             <Box
                 component="aside"
                 sx={{
+                    display: { xs: "none", md: "block" },
                     width: customizer.isCollapse
                         ? customizer.MiniSidebarWidth
                         : customizer.SidebarWidth,
@@ -163,7 +165,7 @@ const Sidebar = () => {
                     slotProps={{
                         paper: {
                             sx: {
-                                width: drawerWidth,
+                                width: desktopDrawerWidth,
                                 boxSizing: "border-box",
                                 bgcolor: "background.paper",
                                 borderRight: "1px solid",
@@ -177,32 +179,34 @@ const Sidebar = () => {
                         },
                     }}
                 >
-                    {sidebarContent}
+                    {renderSidebarContent(isMini, false)}
                 </Drawer>
             </Box>
-        );
-    }
 
-    return (
-        <Drawer
-            anchor="left"
-            open={customizer.isMobileSidebar}
-            onClose={() => dispatch(setMobileSidebar(false))}
-            variant="temporary"
-            slotProps={{
-                paper: {
-                    sx: {
-                        width: customizer.SidebarWidth,
-                        bgcolor: "background.paper",
-                        borderRight: "1px solid",
-                        borderColor: "divider",
-                        borderRadius: 0,
+            {/* Mobile Temporary Drawer (md / 900px altı) */}
+            <Drawer
+                anchor="left"
+                open={customizer.isMobileSidebar}
+                onClose={() => dispatch(setMobileSidebar(false))}
+                variant="temporary"
+                sx={{ display: { xs: "block", md: "none" } }}
+                slotProps={{
+                    paper: {
+                        sx: {
+                            width: customizer.SidebarWidth,
+                            bgcolor: "background.paper",
+                            borderRight: "1px solid",
+                            borderColor: "divider",
+                            borderRadius: 0,
+                        },
                     },
-                },
-            }}
-        >
-            <Stack sx={{ height: "100%" }}>{sidebarContent}</Stack>
-        </Drawer>
+                }}
+            >
+                <Stack sx={{ height: "100%" }}>
+                    {renderSidebarContent(false, true)}
+                </Stack>
+            </Drawer>
+        </>
     );
 };
 

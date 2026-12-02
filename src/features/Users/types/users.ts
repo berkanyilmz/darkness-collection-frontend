@@ -2,10 +2,10 @@ import { MenuItemDto } from "@/features/menu/types/type";
 
 export interface UserDto {
     id?: number;
-    userFirstName: string;
-    userLastName: string;
-    userPhoneNumber?: string;
-    userEmail: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber?: string;
+    email: string;
     deleted: boolean;
     createdAt?: string;
     role: string;

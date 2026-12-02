@@ -36,8 +36,8 @@ const SidebarItems = () => {
     const theme = useTheme();
     const pathWithoutLastPart = pathname.slice(0, pathname.lastIndexOf("/"));
     const customizer = useSelector((state: AppState) => state.customizer);
-    const lgUp = useMediaQuery(theme.breakpoints.up("lg"));
-    const hideMenu = Boolean(lgUp && customizer.isCollapse && !customizer.isSidebarHover);
+    const mdUp = useMediaQuery(theme.breakpoints.up("md"));
+    const hideMenu = Boolean(mdUp && customizer.isCollapse && !customizer.isSidebarHover);
     const dispatch = useDispatch();
 
     const { allowedMenus } = usePermission();

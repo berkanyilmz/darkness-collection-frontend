@@ -64,7 +64,7 @@ export default function NavItem({
     onClick,
 }: NavItemProps) {
     const theme = useTheme();
-    const lgDown = useMediaQuery(theme.breakpoints.down("lg"));
+    const mdDown = useMediaQuery(theme.breakpoints.down("md"));
     const { t } = useTranslation();
 
     const Icon = item?.icon;
@@ -84,7 +84,7 @@ export default function NavItem({
                 selected={isSelected}
                 level={level}
                 hideMenu={hideMenu}
-                onClick={lgDown ? onClick : undefined}
+                onClick={mdDown ? onClick : undefined}
             >
                 {Icon && (
                     <ListItemIcon
